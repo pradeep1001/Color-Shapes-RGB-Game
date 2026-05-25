@@ -1,0 +1,6 @@
+{
+  "name": "Color Shapes RGB Game",
+  "description": "An interactive, colorful, and playful educational game designed for kids aged 5-9 to learn the RGB color system using shapes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
