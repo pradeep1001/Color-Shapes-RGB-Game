@@ -239,6 +239,8 @@ export default function App() {
   // Confetti particles array
   const [particles, setParticles] = useState<Particle[]>([]);
   const particleIdCounter = useRef<number>(0);
+  const questTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nextRiddleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Mascot states - Minu replaces Sparky
   const [minuExpression, setMinuExpression] = useState<'idle' | 'happy' | 'think' | 'success' | 'encourage'>('idle');
@@ -349,12 +351,15 @@ export default function App() {
 
   // Reset Score & States
   const resetScore = () => {
+    if (questTimeoutRef.current) clearTimeout(questTimeoutRef.current);
+    if (nextRiddleTimeoutRef.current) clearTimeout(nextRiddleTimeoutRef.current);
     playSoundEffect('click');
     if (streak > 0) {
       addStreakToHistory(streak);
     }
     setScore(0);
     setStreak(0);
+    setMode('explore');
     setChallengeIndex(0);
     setQuestComplete(false);
     setR(255);
@@ -362,11 +367,7 @@ export default function App() {
     setB(0);
     setActiveShape('triangle');
     setMinuExpression('idle');
-    if (mode === 'challenge') {
-      setMinuMessage(riddles[0].question);
-    } else {
-      setMinuMessage("Lab reset! Let's start a fresh experiment together. Tap any shape!");
-    }
+    setMinuMessage("Lab reset! Let's start a fresh experiment together. Tap any shape!");
   };
 
   // Master generator of starry confetti physics burst
@@ -450,7 +451,7 @@ export default function App() {
         });
 
         if (challengeIndex >= riddles.length - 1) {
-          setTimeout(() => {
+          questTimeoutRef.current = setTimeout(() => {
             playSoundEffect('complete');
             setQuestComplete(true);
             setMinuExpression('happy');
@@ -467,7 +468,7 @@ export default function App() {
           const randomPhrase = rewards[Math.floor(Math.random() * rewards.length)];
           setMinuMessage(`${randomPhrase} Red is ${shapeConfig.rgb.r}, Green is ${shapeConfig.rgb.g}, and Blue is ${shapeConfig.rgb.b}! Next lab experiment card follows!`);
 
-          setTimeout(() => {
+          nextRiddleTimeoutRef.current = setTimeout(() => {
             startTransition(() => {
               setChallengeIndex((prev) => prev + 1);
               setMinuExpression('think');
